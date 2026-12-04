@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Scanner: Smart Document Scanner</title>
+  <meta name="description" content="Turn a photo of a receipt or page into a flat, clean black-and-white scan. Everything runs in your browser.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/app.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="toolbar">
+    <a class="brand" href="./" aria-label="Scanner home">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="7" fill="#0a64d8"/><path d="M9 7h7l4 4v10H9z" fill="#fff"/><path d="M11.5 14h6M11.5 17h6M11.5 11h3" stroke="#0a64d8" stroke-width="1.6" stroke-linecap="round"/></svg>
+      Scanner
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="./" aria-current="page">Scans</a>
+      <a href="how-it-works.html">How it works</a>
+      <a href="resources.html">Resources</a>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div id="banner" class="banner" role="alert" hidden>
+      <p id="banner-text"></p>
+      <button type="button" id="banner-action" class="btn" hidden></button>
+    </div>
+
+    <!-- Library (home) -->
+    <section id="view-library" aria-labelledby="library-title">
+      <h1 id="library-title">Scans</h1>
+      <p class="lede">Take or upload a photo of a receipt or page. The scanner finds the edges, flattens the page and cleans it up. Your photos never leave this device.</p>
+
+      <div class="capture">
+        <div class="capture-actions">
+          <label class="btn btn-primary file-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+            Upload Photo
+            <input id="file-upload" type="file" accept="image/*" aria-label="Upload Photo">
+          </label>
+          <label class="btn file-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            Take Photo
+            <input id="file-camera" type="file" accept="image/*" capture="environment" aria-label="Take Photo">
+          </label>
+          <span id="engine" class="engine" data-state="loading" role="status">Getting the scanner ready…</span>
+        </div>
+        <div class="samples">
+          <span id="samples-label">No photo handy? Try a sample:</span>
+          <button type="button" class="btn" data-sample="receipt.jpg" data-name="Sample receipt" aria-describedby="samples-label">Receipt</button>
+          <button type="button" class="btn" data-sample="page.jpg" data-name="Sample page" aria-describedby="samples-label">Printed page</button>
+        </div>
+      </div>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+
+      <div class="library-head">
+        <h2 id="scans-heading">Library</h2>
+        <p id="storage"></p>
+      </div>
+      <ul id="library" class="grid" aria-labelledby="scans-heading"></ul>
+      <div id="empty" class="empty" hidden>
+        <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M12 6h18l8 8v28H12z"/><path d="M30 6v8h8M18 24h14M18 30h14M18 36h8"/></svg>
+        <p>No scans yet. Upload a photo or try a sample to get started.</p>
+      </div>
+
+      <section class="settings" aria-labelledby="settings-title">
+        <h2 id="settings-title">Settings</h2>
+        <p>Scans are stored only in this browser (IndexedDB). If the app gets stuck, for example after an update, you can delete all scans and settings and start fresh.</p>
+        <button type="button" id="reset" class="btn btn-danger">Reset App Data</button>
+      </section>
+    </section>
+
+    <!-- Adjust corners and choose a cleanup mode -->
+    <section id="view-adjust" class="adjust" aria-labelledby="adjust-title" hidden>
+      <div class="adjust-head">
+        <h1 id="adjust-title" tabindex="-1">Adjust Corners</h1>
+        <p id="adjust-status" class="status" role="status" aria-live="polite"></p>
+      </div>
+      <p id="hint" class="hint">Drag a corner to the page edge. With a keyboard, focus a corner and use the arrow keys (Shift for bigger steps).</p>
+      <div id="editor" class="editor">
+        <img id="adjust-img" alt="Your photo, with the detected page outlined">
+        <svg class="quad" id="quad" aria-hidden="true" preserveAspectRatio="none"><polygon id="quad-poly" points=""/></svg>
+        <button type="button" class="handle" data-i="0" aria-label="Top-left corner"></button>
+        <button type="button" class="handle" data-i="1" aria-label="Top-right corner"></button>
+        <button type="button" class="handle" data-i="2" aria-label="Bottom-right corner"></button>
+        <button type="button" class="handle" data-i="3" aria-label="Bottom-left corner"></button>
+      </div>
+      <div class="adjust-bar">
+        <fieldset class="segmented">
+          <legend>Cleanup mode</legend>
+          <label><input type="radio" name="mode" value="bw" checked>Black &amp; White</label>
+          <label><input type="radio" name="mode" value="gray">Grayscale</label>
+          <label><input type="radio" name="mode" value="color">Color</label>
+        </fieldset>
+        <div class="sheet-actions">
+          <button type="button" id="adjust-cancel" class="btn">Cancel</button>
+          <button type="button" id="adjust-save" class="btn btn-primary" disabled>Save Scan</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="viewer" class="wide" aria-labelledby="viewer-title">
+    <div class="sheet">
+      <h2 id="viewer-title">Scan</h2>
+      <img id="viewer-img" class="viewer-img" alt="">
+      <label class="toggle"><input type="checkbox" id="viewer-original"> Show original photo</label>
+      <div class="viewer-meta"><span id="viewer-date"></span><span id="viewer-size"></span><span id="viewer-mode"></span></div>
+      <form class="rename" id="rename-form">
+        <label for="rename-input">Name</label>
+        <input id="rename-input" name="name" maxlength="120" autocomplete="off" required>
+        <button type="submit" class="btn">Rename</button>
+      </form>
+      <div class="sheet-actions">
+        <button type="button" id="viewer-delete" class="btn btn-plain danger">Delete</button>
+        <a id="viewer-download" class="btn" download>Download</a>
+        <button type="button" id="viewer-close" class="btn btn-primary">Done</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-body">
+    <form method="dialog" class="sheet">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-body"></p>
+      <div class="sheet-actions">
+        <button value="cancel" class="btn" autofocus>Cancel</button>
+        <button value="ok" id="confirm-ok" class="btn btn-danger"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="footer"><p>Runs entirely in your browser: OpenCV.js (WebAssembly) in a Web Worker, scans in IndexedDB. Nothing is uploaded.</p></footer>
+</body>
+</html>

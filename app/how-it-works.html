@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>How it works: Smart Document Scanner</title>
+  <meta name="description" content="How the scanner uses OpenCV.js, WebAssembly, a Web Worker and IndexedDB, in plain words.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/app.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="toolbar">
+    <a class="brand" href="./" aria-label="Scanner home">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="7" fill="#0a64d8"/><path d="M9 7h7l4 4v10H9z" fill="#fff"/><path d="M11.5 14h6M11.5 17h6M11.5 11h3" stroke="#0a64d8" stroke-width="1.6" stroke-linecap="round"/></svg>
+      Scanner
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="./">Scans</a>
+      <a href="how-it-works.html" aria-current="page">How it works</a>
+      <a href="resources.html">Resources</a>
+    </nav>
+  </header>
+
+  <main id="main" class="article" tabindex="-1">
+    <h1>How it works</h1>
+    <p class="lede">The scanner turns a photo of a page into a flat, clean scan. Everything happens inside your browser: your photos are never uploaded, and there is no server and no account.</p>
+
+    <section aria-labelledby="h-steps">
+      <h2 id="h-steps">From photo to scan in four steps</h2>
+      <ol class="steps">
+        <li><strong>Find the page.</strong> The photo is turned gray and slightly blurred to hide paper texture and noise. An edge detector (Canny) marks places where brightness changes sharply. The scanner then traces outlines (contours) and simplifies each one into as few straight sides as possible. The largest outline with exactly four corners is the page.</li>
+        <li><strong>You check the corners.</strong> The four corners appear on your photo. If one is off, or no page was found, drag the corners to the page edges.</li>
+        <li><strong>Flatten the page.</strong> A perspective warp (a homography) maps the four corners to a rectangle, as if you had photographed the page from straight above. The scanner also estimates the page's real width-to-height ratio, so a tilted page doesn't come out squashed.</li>
+        <li><strong>Clean it up.</strong> In <strong>Black &amp; White</strong> mode, an adaptive threshold decides for every small neighborhood of the page what counts as ink and what counts as paper. Shadows and uneven light don't turn the page gray. <strong>Grayscale</strong> and <strong>Color</strong> keep more detail.</li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="h-opencv">
+      <h2 id="h-opencv">OpenCV.js: the computer-vision toolbox</h2>
+      <p><a href="https://opencv.org/">OpenCV</a> is a widely used open-source library for computer vision, written in C++. <strong>OpenCV.js</strong> is the same library compiled so that it runs in a web browser. The scanner uses a handful of its functions: <code>cvtColor</code>, <code>GaussianBlur</code>, <code>Canny</code>, <code>findContours</code>, <code>approxPolyDP</code>, <code>getPerspectiveTransform</code>, <code>warpPerspective</code> and <code>adaptiveThreshold</code>.</p>
+      <p>Images live in OpenCV "Mats" (matrices of pixels). Mats are stored in OpenCV's own memory, which the browser does not clean up automatically, so the scanner deletes every Mat as soon as it is done with it. That keeps memory flat even after many scans.</p>
+    </section>
+
+    <section aria-labelledby="h-wasm">
+      <h2 id="h-wasm">WebAssembly: near-native speed in the browser</h2>
+      <p><strong>WebAssembly</strong> (Wasm) is a compact, low-level code format that browsers run at close to native speed. OpenCV's C++ code is compiled to WebAssembly, which is why heavy image processing is fast enough to run on your own device. The engine file is about 11 MB. Your browser downloads it once and then keeps it in its cache.</p>
+      <p>The engine runs in a <strong>Web Worker</strong>: a background thread separate from the page. While it searches for edges or cleans up a scan, the buttons and scrolling stay responsive. If the engine ever stops responding, the app stops the worker and offers <strong>Try Again</strong>.</p>
+    </section>
+
+    <section aria-labelledby="h-idb">
+      <h2 id="h-idb">IndexedDB: your scan library, on this device</h2>
+      <p><strong>IndexedDB</strong> is a database built into your browser. The scanner stores each scan there: the original photo and the cleaned-up result as image files (Blobs), plus its name, date and a small thumbnail. That's why your library is still there after you refresh or come back later.</p>
+      <p>The library belongs to this browser on this device. Clearing your browsing data deletes it, and a private window keeps it only until you close the window. If the app ever gets stuck, for example after an update while another tab is open, close the other Scanner tabs or use <strong>Reset App Data</strong> on the Scans page.</p>
+    </section>
+
+    <section aria-labelledby="h-privacy">
+      <h2 id="h-privacy">Privacy</h2>
+      <p>The app is a set of static files. It makes no requests to other websites, has no analytics, and never sends your images anywhere. A strict Content Security Policy enforces this in the browser.</p>
+      <p>Want the details? See the <a href="resources.html">Resources</a> page for the official documentation behind each part.</p>
+    </section>
+  </main>
+  <footer class="footer"><p>Smart Document Scanner: OpenCV.js + WebAssembly + IndexedDB, all in your browser.</p></footer>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Resources: Smart Document Scanner</title>
+  <meta name="description" content="Every document, guide and repository the Smart Document Scanner relies on.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/app.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="toolbar">
+    <a class="brand" href="./" aria-label="Scanner home">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="7" fill="#0a64d8"/><path d="M9 7h7l4 4v10H9z" fill="#fff"/><path d="M11.5 14h6M11.5 17h6M11.5 11h3" stroke="#0a64d8" stroke-width="1.6" stroke-linecap="round"/></svg>
+      Scanner
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="./">Scans</a>
+      <a href="how-it-works.html">How it works</a>
+      <a href="resources.html" aria-current="page">Resources</a>
+    </nav>
+  </header>
+
+  <main id="main" class="article" tabindex="-1">
+    <h1>Resources</h1>
+    <p class="lede">Every link the project relies on. These are ordinary links: the app itself never loads anything from these sites.</p>
+
+    <section aria-labelledby="h-project">
+      <h2 id="h-project">This project</h2>
+      <ul class="links">
+        <li><a href="https://github.com/rediaz75/CVFinal">GitHub repository: rediaz75/CVFinal</a><span>Source code, tests and deploy configuration.</span></li>
+        <li><a href="https://github.com/rediaz75/CVFinal/blob/main/README.md">README: run locally and deploy to Netlify</a><span>Setup, tests and deploy steps.</span></li>
+        <li><a href="https://github.com/rediaz75/CVFinal/blob/main/docs/user-guide.md">User guide</a><span>How to scan, adjust corners, manage the library and fix problems.</span></li>
+        <li><a href="https://github.com/rediaz75/CVFinal/blob/main/docs/README.md">Research guide</a><span>The background research behind the design: OpenCV.js, WebAssembly, IndexedDB, Netlify and troubleshooting.</span></li>
+        <li><a href="https://github.com/rediaz75/CVFinal/blob/main/docs/decisions.md">Decision log</a><span>What was decided, and why.</span></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="h-opencv">
+      <h2 id="h-opencv">OpenCV.js</h2>
+      <ul class="links">
+        <li><a href="https://docs.opencv.org/4.13.0/d5/d10/tutorial_js_root.html">OpenCV.js tutorials</a><span>Official tutorial index (the app pins OpenCV.js 4.12.0; these functions are the same).</span></li>
+        <li><a href="https://docs.opencv.org/4.13.0/d0/d84/tutorial_js_usage.html">Using OpenCV.js</a><span>Loading the library and knowing when it is ready.</span></li>
+        <li><a href="https://docs.opencv.org/4.13.0/de/d06/tutorial_js_basic_ops.html">Basic operations on images</a><span>Mats, and why each one must be deleted.</span></li>
+        <li><a href="https://docs.opencv.org/4.13.0/dd/d6a/tutorial_js_filtering.html">Smoothing images</a><span><code>GaussianBlur</code>.</span></li>
+        <li><a href="https://docs.opencv.org/4.13.0/d7/de1/tutorial_js_canny.html">Canny edge detection</a><span><code>Canny</code>.</span></li>
+        <li><a href="https://docs.opencv.org/4.13.0/d5/daa/tutorial_js_contours_begin.html">Contours: getting started</a><span><code>findContours</code>.</span></li>
+        <li><a href="https://docs.opencv.org/4.13.0/dc/dcf/tutorial_js_contour_features.html">Contour features</a><span><code>approxPolyDP</code>, <code>arcLength</code>, <code>contourArea</code>.</span></li>
+        <li><a href="https://docs.opencv.org/4.13.0/dd/d52/tutorial_js_geometric_transformations.html">Geometric transformations</a><span><code>getPerspectiveTransform</code>, <code>warpPerspective</code>.</span></li>
+        <li><a href="https://docs.opencv.org/4.13.0/d7/dd0/tutorial_js_thresholding.html">Image thresholding</a><span><code>adaptiveThreshold</code>.</span></li>
+        <li><a href="https://github.com/opencv/opencv">OpenCV on GitHub</a><span>Upstream source code.</span></li>
+        <li><a href="https://www.npmjs.com/package/@techstark/opencv-js">@techstark/opencv-js on npm</a><span>Where the pinned <code>opencv.js</code> 4.12.0 file comes from (checksum in <code>vendor/opencv-4.12.0/SOURCE.md</code>).</span></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="h-wasm">
+      <h2 id="h-wasm">WebAssembly and Web Workers</h2>
+      <ul class="links">
+        <li><a href="https://webassembly.org/">WebAssembly</a><span>The official project site.</span></li>
+        <li><a href="https://developer.mozilla.org/en-US/docs/WebAssembly/Guides/Concepts">WebAssembly concepts (MDN)</a><span>Modules, memory and how browsers run Wasm.</span></li>
+        <li><a href="https://developer.mozilla.org/en-US/docs/WebAssembly/Reference/JavaScript_interface/Memory">WebAssembly.Memory (MDN)</a><span>Why the engine's memory grows but never shrinks.</span></li>
+        <li><a href="https://emscripten.org/docs/porting/connecting_cpp_and_javascript/embind.html#memory-management">Emscripten embind: memory management</a><span>Why C++ objects must be deleted from JavaScript.</span></li>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers">Using Web Workers (MDN)</a><span>Running the engine off the main thread.</span></li>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/WorkerGlobalScope/importScripts">importScripts (MDN)</a><span>Loading <code>opencv.js</code> in a classic worker.</span></li>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/createImageBitmap">createImageBitmap (MDN)</a><span>Decoding photos in the worker.</span></li>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/OffscreenCanvas/convertToBlob">OffscreenCanvas.convertToBlob (MDN)</a><span>Encoding the finished scan.</span></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="h-idb">
+      <h2 id="h-idb">IndexedDB and storage</h2>
+      <ul class="links">
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API">IndexedDB API (MDN)</a><span>The browser database that holds the library.</span></li>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Using_IndexedDB">Using IndexedDB (MDN)</a><span>Versions, upgrades and other open tabs.</span></li>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/IDBOpenDBRequest/blocked_event">IDBOpenDBRequest: blocked event (MDN)</a><span>What happens when another tab holds the database open.</span></li>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/IDBDatabase/versionchange_event">IDBDatabase: versionchange event (MDN)</a><span>How a tab lets another one upgrade or reset.</span></li>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Blob">Blob (MDN)</a><span>How images are stored.</span></li>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria">Storage quotas and eviction criteria (MDN)</a><span>How much the browser lets the app store.</span></li>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/estimate">StorageManager.estimate (MDN)</a><span>The storage figure under the library.</span></li>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/persist">StorageManager.persist (MDN)</a><span>Asking the browser not to clear the library.</span></li>
+        <li><a href="https://developer.chrome.com/docs/devtools/storage/indexeddb">View and change IndexedDB data (Chrome DevTools)</a><span>Inspect or delete the library by hand.</span></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="h-security">
+      <h2 id="h-security">Security and privacy</h2>
+      <ul class="links">
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP">Content Security Policy (MDN)</a><span>The policy that keeps the app same-origin only.</span></li>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/script-src">CSP script-src (MDN)</a><span>Why the policy allows <code>'wasm-unsafe-eval'</code> and <code>'unsafe-eval'</code>.</span></li>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Permissions-Policy/camera">Permissions-Policy: camera (MDN)</a><span>Camera access limited to this site.</span></li>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Content-Type-Options">X-Content-Type-Options (MDN)</a><span>No MIME sniffing.</span></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="h-design">
+      <h2 id="h-design">Design</h2>
+      <ul class="links">
+        <li><a href="https://developer.apple.com/design/human-interface-guidelines/materials">Apple HIG: Materials</a><span>The translucent glass toolbars.</span></li>
+        <li><a href="https://developer.apple.com/design/human-interface-guidelines/feedback">Apple HIG: Feedback</a><span>Loading, working, done and error states.</span></li>
+        <li><a href="https://developer.apple.com/design/human-interface-guidelines/alerts">Apple HIG: Alerts</a><span>Confirming destructive actions.</span></li>
+        <li><a href="https://developer.apple.com/design/human-interface-guidelines/writing">Apple HIG: Writing</a><span>Button labels and messages.</span></li>
+        <li><a href="https://developer.apple.com/design/human-interface-guidelines/accessibility">Apple HIG: Accessibility</a><span>Contrast, targets, keyboard and screen readers.</span></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="h-deploy">
+      <h2 id="h-deploy">Hosting and testing</h2>
+      <ul class="links">
+        <li><a href="https://docs.netlify.com/manage/routing/headers/">Netlify: custom headers</a><span>The <code>_headers</code> file.</span></li>
+        <li><a href="https://docs.netlify.com/build/configure-builds/file-based-configuration/">Netlify: file-based configuration</a><span><code>netlify.toml</code>.</span></li>
+        <li><a href="https://docs.netlify.com/build/caching/caching-overview/">Netlify: caching overview</a><span>Why the versioned engine is cached for a year.</span></li>
+        <li><a href="https://docs.netlify.com/deploy/deploy-overview/">Netlify: deploy overview</a><span>Deploys, previews and rollbacks.</span></li>
+        <li><a href="https://playwright.dev/docs/intro">Playwright</a><span>The end-to-end tests that run the app in a real browser.</span></li>
+        <li><a href="https://playwright.dev/docs/accessibility-testing">Playwright: accessibility testing</a><span>Automated accessibility checks with axe.</span></li>
+      </ul>
+    </section>
+  </main>
+  <footer class="footer"><p>Smart Document Scanner: OpenCV.js + WebAssembly + IndexedDB, all in your browser.</p></footer>
+</body>
+</html>
