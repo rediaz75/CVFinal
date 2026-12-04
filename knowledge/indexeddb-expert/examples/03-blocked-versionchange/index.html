@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>03 blocked and versionchange across two tabs</title>
+<script src="../idb-helpers.js"></script>
+<script>
+// Controlled by run.js, which opens this page twice (tab A and tab B) in one browser profile.
+window.events = [];
+window.openV = async (version, { closeOnVersionChange }) => {
+  const db = await openDB('example03', version, {
+    onBlocked: (e) => events.push(`blocked old=${e.oldVersion} new=${e.newVersion}`),
+    onVersionChange: closeOnVersionChange
+      ? (e) => { events.push(`versionchange → close (new=${e.newVersion})`); window.db.close(); }
+      : (e) => events.push(`versionchange ignored (new=${e.newVersion})`),
+  });
+  window.db = db; events.push(`opened v${db.version}`);
+  return db.version;
+};
+window.closeDb = () => { window.db.close(); events.push('closed by user'); };
+window.result = 'ready';
+</script>

@@ -1,0 +1,27 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>02 instantiateStreaming needs application/wasm</title>
+<script>
+async function load(url) {
+  try {
+    const { instance } = await WebAssembly.instantiateStreaming(fetch(url));
+    return { path: 'streaming', add: instance.exports.add(2, 3) };
+  } catch (e) {
+    if (!(e instanceof TypeError)) throw e;
+    // Fallback used by Emscripten too: fetch bytes, then instantiate.
+    const bytes = await (await fetch(url)).arrayBuffer();
+    const { instance } = await WebAssembly.instantiate(bytes);
+    return { path: 'arraybuffer-fallback', streamingError: `${e.name}: ${e.message}`, add: instance.exports.add(2, 3) };
+  }
+}
+(async () => {
+  const good = await fetch('../add.wasm');
+  const bad = await fetch('add-wrong-mime.bin');
+  window.result = {
+    goodContentType: good.headers.get('content-type'),
+    badContentType: bad.headers.get('content-type'),
+    correctMime: await load('../add.wasm'),
+    wrongMime: await load('add-wrong-mime.bin'),
+  };
+})().catch((e) => (window.result = { error: String(e) }));
+</script>

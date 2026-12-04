@@ -75,6 +75,14 @@ Twelve project subagents live in `.claude/agents/`. Each one preloads its skills
 | `README.md`, `docs/user-guide.md`, `docs/troubleshooting.md`, `docs/course-report.md` | technical-writer |
 | `.claude/`, `docs/expert-roster.md` | meta-agent |
 | `docs/decisions.md`, risk table | orchestrator |
+| `knowledge/<agent-name>/` | that agent (structure, `knowledge/_tools/` and `knowledge/README.md`: meta-agent) |
+
+## Knowledge folders
+
+Every agent has `knowledge/<agent-name>/` with `docs/` (notes quoted from the official documentation, each with its
+source link) and `examples/` (small worked examples, run and verified). Each agent file has a **Before you answer**
+section: read every file in your knowledge folder first and prefer it over memory. Run all examples with
+`bash knowledge/_tools/run-all.sh`. See `knowledge/README.md`.
 
 ## Skills
 

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>01 glass toolbar over a photo</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  body { margin: 0; font-family: var(--font-ui); font-size: var(--text-body); color: var(--label); background: var(--surface); }
+  /* content layer: a busy "photo" (no glass here) */
+  .photo { height: 100vh; background:
+      repeating-linear-gradient(45deg, #f4d35e 0 40px, #ee964b 40px 80px, #0d3b66 80px 120px, #faf0ca 120px 160px); }
+  /* functional layer: Liquid Glass-style toolbar */
+  .glass {
+    background: var(--glass-fill);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    border: 1px solid var(--glass-stroke);
+    box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-2);
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .glass { background: var(--surface-opaque); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+  .toolbar { position: fixed; left: 50%; bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+    transform: translateX(-50%); display: flex; gap: var(--space-2); padding: var(--space-2);
+    border-radius: var(--radius-bar); transition: transform var(--dur-base) var(--ease-spring); }
+  button { min-width: var(--target-min); min-height: var(--target-min); border-radius: var(--radius-control);
+    border: 0; background: transparent; color: var(--label); font: inherit; padding: 0 var(--space-3);
+    display: inline-flex; align-items: center; gap: 6px; }
+  button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  button.primary { background: var(--accent); color: var(--on-accent); font-weight: 600; } /* color on the BACKGROUND */
+  svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+</style>
+<div class="photo" role="img" aria-label="Sample photo behind the toolbar"></div>
+<nav class="toolbar glass" aria-label="Scan actions">
+  <button type="button" aria-label="Retake"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.7M4 4v4.7h4.7"/></svg></button>
+  <button type="button" aria-label="Rotate"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6L20 8.7M20 4v4.7h-4.7"/></svg></button>
+  <button type="button" class="primary">Save</button>
+</nav>
+<script>
+  const bar = document.querySelector('.toolbar');
+  const cs = getComputedStyle(bar);
+  window.result = {
+    backdrop: cs.backdropFilter, background: cs.backgroundColor,
+    transitionMs: parseFloat(cs.transitionDuration) * 1000,
+    buttonSizes: [...document.querySelectorAll('button')].map((b) => [Math.round(b.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().height)]),
+    allLabelled: [...document.querySelectorAll('button')].every((b) => (b.getAttribute('aria-label') || b.textContent).trim().length > 0),
+  };
+</script>

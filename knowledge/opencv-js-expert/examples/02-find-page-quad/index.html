@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>02 find the page quad</title>
+<script src="/vendor/opencv-4.12.0/opencv.js"></script>
+<script src="../get-cv.js"></script>
+<script src="../pipeline.js"></script>
+<canvas id="out"></canvas>
+<script>
+(async () => {
+  const cv = await getCv();
+  const W = 1600, H = 1200;
+  // Ground truth: a page rotated and in perspective (order TL, TR, BR, BL)
+  const truth = [{ x: 420, y: 180 }, { x: 1230, y: 260 }, { x: 1320, y: 1050 }, { x: 300, y: 980 }];
+  const photo = makeSyntheticPhoto(cv, W, H, truth);
+  const before = cv.HEAPU8.length;
+  let found;
+  try {
+    const t0 = performance.now();
+    found = detectQuad(cv, photo);
+    var ms = Math.round(performance.now() - t0);
+    cv.imshow('out', photo);   // main-thread preview only (imshow needs a canvas)
+    // Leak check: after one warm-up run, 100 more runs must not grow the Wasm heap.
+    var warm = cv.HEAPU8.length;
+    for (let i = 0; i < 100; i++) detectQuad(cv, photo);
+    var growth100 = cv.HEAPU8.length - warm;
+  } finally { photo.delete(); }
+  const diag = Math.hypot(W, H);
+  const errs = found ? found.map((p, i) => Math.hypot(p.x - truth[i].x, p.y - truth[i].y)) : null;
+  window.result = {
+    found: found && found.map((p) => ({ x: Math.round(p.x), y: Math.round(p.y) })),
+    truth, ms, maxErrorPx: errs && Math.round(Math.max(...errs) * 10) / 10,
+    maxErrorPctOfDiagonal: errs && Math.round(Math.max(...errs) / diag * 1000) / 10,
+    heapGrowthOver100Runs: growth100,
+  };
+})().catch((e) => (window.result = { error: String(e && e.stack || e) }));
+</script>

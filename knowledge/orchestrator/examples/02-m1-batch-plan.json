@@ -1,0 +1,63 @@
+{
+  "milestone": "M1 core",
+  "frozenInterfaces": [
+    "worker message protocol v1",
+    "db.js API v1"
+  ],
+  "batches": [
+    {
+      "name": "M1-a (parallel)",
+      "tasks": [
+        {
+          "agent": "opencv-js-expert",
+          "task": "cv/pipeline.js: detectQuad, warpAndClean",
+          "writes": [
+            "cv/pipeline.js",
+            "tests/fixtures/images/"
+          ],
+          "needs": [
+            "worker message protocol v1"
+          ]
+        },
+        {
+          "agent": "wasm-expert",
+          "task": "scanner.worker.js + scanner-client.js with timeout/restart",
+          "writes": [
+            "scanner.worker.js",
+            "scanner-client.js"
+          ],
+          "needs": [
+            "worker message protocol v1"
+          ]
+        },
+        {
+          "agent": "indexeddb-expert",
+          "task": "db.js v1, self-checked with a throwaway page; hands test cases to QA",
+          "writes": [
+            "db.js"
+          ],
+          "needs": [
+            "db.js API v1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "M1-b (after M1-a)",
+      "tasks": [
+        {
+          "agent": "qa-test-engineer",
+          "task": "db.spec.js (from indexeddb-expert's handoff), leak test (40 scans), accuracy test over fixtures",
+          "writes": [
+            "tests/db.spec.js",
+            "tests/leak.spec.js",
+            "tests/accuracy.spec.js"
+          ],
+          "needs": [
+            "M1-a"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>02 camera capture (fake device)</title>
+<video id="v" playsinline muted></video>
+<script type="module">
+  const r = { secureContext: isSecureContext };
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 } }, audio: false,   // ideal → never Overconstrained
+    });
+    const video = document.getElementById('v');
+    video.srcObject = stream; await video.play();
+    const track = stream.getVideoTracks()[0];
+    r.settings = (({ width, height }) => ({ width, height }))(track.getSettings());
+    const frame = await createImageBitmap(video);                     // grab a still
+    r.frame = { width: frame.width, height: frame.height };
+    const c = new OffscreenCanvas(frame.width, frame.height), ctx = c.getContext('2d');
+    ctx.drawImage(frame, 0, 0); frame.close();
+    const lum = (x, y) => { const d = ctx.getImageData(x, y, 1, 1).data; return Math.round(0.299 * d[0] + 0.587 * d[1] + 0.114 * d[2]); };
+    r.centerLum = lum(320, 240); r.cornerLum = lum(10, 10);
+    const blob = await c.convertToBlob({ type: 'image/jpeg', quality: 0.9 });
+    r.blob = { type: blob.type, bytes: blob.size };
+    stream.getTracks().forEach((t) => t.stop());                     // camera light off
+    r.trackStateAfterStop = track.readyState;
+  } catch (e) {
+    r.error = e.name;                                                // NotAllowedError, NotFoundError, ...
+  }
+  window.result = r;
+</script>

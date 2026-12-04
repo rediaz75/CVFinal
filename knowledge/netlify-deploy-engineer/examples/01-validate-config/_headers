@@ -1,0 +1,17 @@
+# Example _headers for the scanner (publish dir root). CSP values come from security-privacy-reviewer
+# (measured in knowledge/security-privacy-reviewer/examples/01-csp-wasm-opencv).
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'; worker-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=(), usb=()
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  Cross-Origin-Opener-Policy: same-origin
+
+# Versioned, never-changing engine: cache for a year.
+/vendor/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Only if a split build with a separate .wasm is ever used:
+/*.wasm
+  Content-Type: application/wasm

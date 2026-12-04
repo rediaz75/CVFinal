@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>01 corner editor: pointer drag, keyboard, undo, mapping</title>
+<style>
+  body { margin: 20px; font: 16px system-ui, sans-serif; }
+  .stage { position: relative; width: 400px; }            /* image is DISPLAYED at 400px wide */
+  .stage canvas { width: 100%; display: block; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .handle { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%;
+    border: 2px solid #0a64d8; background: rgb(255 255 255 / .6); touch-action: none; padding: 0; }
+  .handle:focus-visible { outline: 3px solid #0a64d8; outline-offset: 2px; }
+  polygon { fill: rgb(10 100 216 / .15); stroke: #0a64d8; stroke-width: 2; }
+  polygon.invalid { stroke: #b3261e; }
+</style>
+<div class="stage" id="stage">
+  <canvas id="img" width="1600" height="1200"></canvas>   <!-- natural size 1600×1200 → scale 4 -->
+  <svg viewBox="0 0 1600 1200" preserveAspectRatio="none"><polygon id="poly"/></svg>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<button id="done">Done</button>
+<script type="module">
+  const NAMES = ['Top-left', 'Top-right', 'Bottom-right', 'Bottom-left'];
+  const stage = document.getElementById('stage'), canvas = document.getElementById('img'), poly = document.getElementById('poly');
+  const done = document.getElementById('done'), status = document.getElementById('status');
+  canvas.getContext('2d').fillStyle = '#ddd'; canvas.getContext('2d').fillRect(0, 0, 1600, 1200);
+  let corners = [{ x: 200, y: 150 }, { x: 1400, y: 150 }, { x: 1400, y: 1050 }, { x: 200, y: 1050 }]; // IMAGE pixels
+  const undo = [];
+  const W = canvas.width, H = canvas.height;
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const toImage = (e) => { const r = canvas.getBoundingClientRect();
+    return { x: clamp(Math.round((e.clientX - r.left) * W / r.width), 0, W - 1), y: clamp(Math.round((e.clientY - r.top) * H / r.height), 0, H - 1) }; };
+  const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const isConvex = (q) => { const s = q.map((_, i) => Math.sign(cross(q[i], q[(i + 1) % 4], q[(i + 2) % 4]))); return s.every((v) => v === s[0] && v !== 0); };
+
+  const handles = corners.map((_, i) => {
+    const b = document.createElement('button'); b.className = 'handle'; b.type = 'button';
+    b.setAttribute('aria-label', `${NAMES[i]} corner`);
+    b.addEventListener('pointerdown', (e) => { b.setPointerCapture(e.pointerId); undo.push(structuredClone(corners)); });
+    b.addEventListener('pointermove', (e) => { if (b.hasPointerCapture(e.pointerId)) { corners[i] = toImage(e); render(); } });
+    b.addEventListener('keydown', (e) => {
+      const step = e.shiftKey ? 10 : 1, d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+      if (!d) return; e.preventDefault(); undo.push(structuredClone(corners));
+      corners[i] = { x: clamp(corners[i].x + d[0], 0, W - 1), y: clamp(corners[i].y + d[1], 0, H - 1) }; render();
+    });
+    stage.append(b); return b;
+  });
+  document.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key === 'z' && undo.length) { corners = undo.pop(); render(); status.textContent = 'Undone'; } });
+  function render() {
+    const r = canvas.getBoundingClientRect(), s = r.width / W;
+    corners.forEach((c, i) => { handles[i].style.left = `${c.x * s}px`; handles[i].style.top = `${c.y * s}px`;
+      handles[i].setAttribute('aria-valuetext', `x ${c.x}, y ${c.y}`); });
+    poly.setAttribute('points', corners.map((c) => `${c.x},${c.y}`).join(' '));
+    const ok = isConvex(corners); poly.classList.toggle('invalid', !ok); done.disabled = !ok;
+    if (!ok) status.textContent = 'The corners cross. Drag them to the page edges.';
+  }
+  render();
+  window.editor = { get corners() { return structuredClone(corners); }, get undoDepth() { return undo.length; } };
+  window.result = 'ready';
+</script>

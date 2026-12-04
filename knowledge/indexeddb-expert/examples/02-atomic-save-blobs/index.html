@@ -1,0 +1,68 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>02 atomic save of metadata + Blobs</title>
+<script src="../idb-helpers.js"></script>
+<script>
+const NAME = 'example02';
+const sha = async (blob) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()))].map((b) => b.toString(16).padStart(2, '0')).join('');
+
+// GOOD: prepare Blobs first, then ONE readwrite transaction over both stores, resolve on complete.
+async function saveScan(db, { id, title, thumb, image }, { useAdd = false } = {}) {
+  const tx = db.transaction(['scans', 'images'], 'readwrite', { durability: 'strict' });
+  const op = useAdd ? 'add' : 'put';
+  tx.objectStore('images')[op]({ id, blob: image });                       // written first...
+  tx.objectStore('scans')[op]({ id, title, createdAt: Date.now(), thumb });  // ...rolled back together if this fails
+  return txDone(tx);
+}
+
+async function phase1() {
+  await reqP(indexedDB.deleteDatabase(NAME));
+  const db = await openDB(NAME, 1);
+  const r = {};
+  const before = (await navigator.storage.estimate()).usage;
+  // 1 MB pseudo-random "image" and a small "thumbnail" (prepared BEFORE the transaction)
+  const bytes = new Uint8Array(1 << 20); for (let i = 0; i < bytes.length; i++) bytes[i] = (i * 2654435761) >>> 24;
+  const image = new Blob([bytes], { type: 'image/png' });
+  const thumb = new Blob([bytes.subarray(0, 4096)], { type: 'image/webp' });
+  await saveScan(db, { id: 'scan-1', title: 'Receipt', thumb, image });
+  r.imageSha = await sha(image);
+  r.usageGrewBytes = (await navigator.storage.estimate()).usage - before;
+
+  // Atomicity: images.add succeeds for 'scan-2', scans.add fails? Use add() on an existing id in scans only:
+  // put a different image id, but reuse scan id 'scan-1' in the scans store via add() -> ConstraintError -> whole tx aborts.
+  const tx = db.transaction(['scans', 'images'], 'readwrite');
+  tx.objectStore('images').add({ id: 'orphan-check', blob: image });
+  tx.objectStore('scans').add({ id: 'scan-1', title: 'duplicate' });       // ConstraintError
+  try { await txDone(tx); r.duplicate = 'committed?!'; } catch (e) { r.duplicate = e.name; }
+  r.orphanImageExists = (await reqP(db.transaction('images').objectStore('images').get('orphan-check'))) !== undefined;
+
+  // The trap, case A: await non-IDB work while a request is still pending → the tx is alive but INACTIVE.
+  const big = new Blob([new Uint8Array(8 << 20)]);
+  const txA = db.transaction('images', 'readwrite');
+  txA.objectStore('images').put({ id: 'big', blob: big });                 // pending request keeps txA alive
+  await new Promise((res) => setTimeout(res, 0));                          // e.g. awaiting convertToBlob()
+  try { txA.objectStore('images').put({ id: 'late' }); r.putWhileInactive = 'ok?!'; } catch (e) { r.putWhileInactive = e.name; }
+  await txDone(txA).catch(() => {});
+
+  // Case B: await long enough that the tx has no pending requests → it auto-commits and is FINISHED.
+  const txB = db.transaction('scans', 'readwrite');
+  await new Promise((res) => setTimeout(res, 50));
+  try { txB.objectStore('scans').put({ id: 'late' }); r.putAfterCommit = 'ok?!'; } catch (e) { r.putAfterCommit = e.name; }
+  db.close();
+  return r;
+}
+
+// After a full page reload: the Blob is read back with identical bytes.
+async function phase2() {
+  const db = await openDB(NAME, 1);
+  const scan = await reqP(db.transaction('scans').objectStore('scans').get('scan-1'));
+  const img = await reqP(db.transaction('images').objectStore('images').get('scan-1'));
+  const r = { title: scan.title, thumbIsBlob: scan.thumb instanceof Blob, thumbType: scan.thumb.type, imageSize: img.blob.size, imageSha: await sha(img.blob) };
+  db.close();
+  return r;
+}
+
+(async () => {
+  window.result = location.hash === '#after-reload' ? await phase2() : await phase1();
+})().catch((e) => (window.result = { error: `${e.name}: ${e.message}` }));
+</script>

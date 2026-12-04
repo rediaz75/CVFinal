@@ -1,0 +1,33 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>03 warp flat and clean to black and white</title>
+<script src="/vendor/opencv-4.12.0/opencv.js"></script>
+<script src="../get-cv.js"></script>
+<script src="../pipeline.js"></script>
+<canvas id="out"></canvas>
+<script>
+(async () => {
+  const cv = await getCv();
+  const truth = [{ x: 420, y: 180 }, { x: 1230, y: 260 }, { x: 1320, y: 1050 }, { x: 300, y: 980 }];
+  const photo = makeSyntheticPhoto(cv, 1600, 1200, truth);
+  let bw;
+  try {
+    const corners = detectQuad(cv, photo);
+    bw = warpAndClean(cv, photo, corners);
+    const vals = new Set(bw.data);
+    let white = 0; for (const v of bw.data) if (v === 255) white++;
+    // Count dark rows: text lines should become horizontal black bands after the warp.
+    let darkRows = 0;
+    for (let y = 0; y < bw.rows; y++) {
+      let black = 0; for (let x = 0; x < bw.cols; x++) if (bw.ucharAt(y, x) === 0) black++;
+      if (black > bw.cols * 0.3) darkRows++;
+    }
+    cv.imshow('out', bw);
+    window.result = {
+      outSize: { w: bw.cols, h: bw.rows }, channels: bw.channels(),
+      uniqueValues: [...vals].sort((a, b) => a - b), whiteFraction: Math.round(white / bw.data.length * 1000) / 1000,
+      rowsThatAreMostlyBlack: darkRows,
+    };
+  } finally { photo.delete(); if (bw) bw.delete(); }
+})().catch((e) => (window.result = { error: String(e && e.stack || e) }));
+</script>

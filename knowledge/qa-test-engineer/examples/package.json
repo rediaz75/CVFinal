@@ -1,0 +1,12 @@
+{
+  "name": "qa-knowledge-examples",
+  "private": true,
+  "description": "Playwright Test examples for the scanner QA knowledge. Uses the preinstalled Chromium; never run `playwright install`.",
+  "scripts": {
+    "test": "playwright test --trace off"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.11.0",
+    "@playwright/test": "1.63.0"
+  }
+}

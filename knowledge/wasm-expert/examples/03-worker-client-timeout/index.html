@@ -1,0 +1,25 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>03 worker client: transfer, timeout, respawn</title>
+<script src="scanner-client.js"></script>
+<script>
+(async () => {
+  const client = new ScannerClient('scanner.worker.js', { timeoutMs: 3000 });
+  const r = {};
+  r.ping = await client.request('ping');
+  r.ready = await client.ready;
+  const buf = new Uint8Array(100 * 100).fill(2).buffer;   // 10,000 bytes of value 2
+  r.sum = await client.request('sum', { buffer: buf, width: 100, height: 100 }, [buf]);
+  r.senderByteLengthAfterTransfer = buf.byteLength;       // 0: ownership moved
+  const t0 = performance.now();
+  // The UI thread stays free while the worker spins:
+  let ticks = 0; const iv = setInterval(() => ticks++, 100);
+  try { await client.request('hang'); r.hang = 'resolved?!'; } catch (e) { r.hang = `${e.name}: ${e.message}`; }
+  clearInterval(iv);
+  r.hangMs = Math.round(performance.now() - t0);
+  r.mainThreadTicksDuringHang = ticks;
+  r.pingAfterRespawn = await client.request('ping');
+  r.spawns = client.spawns;
+  window.result = r;
+})().catch((e) => (window.result = { error: String(e) }));
+</script>

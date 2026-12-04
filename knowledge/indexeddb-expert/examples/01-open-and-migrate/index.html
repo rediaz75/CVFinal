@@ -1,0 +1,41 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>01 open, upgradeneeded, v1 → v2 migration</title>
+<script src="../idb-helpers.js"></script>
+<script>
+(async () => {
+  const NAME = 'example01';
+  await reqP(indexedDB.deleteDatabase(NAME));
+  const r = {};
+
+  // v1: create stores, add two scans
+  let db = await openDB(NAME, 1);
+  r.v1 = { version: db.version, stores: [...db.objectStoreNames], scanIndexes: [...db.transaction('scans').objectStore('scans').indexNames] };
+  const tx = db.transaction('scans', 'readwrite');
+  tx.objectStore('scans').put({ id: 'a', createdAt: 1, title: 'Receipt' });
+  tx.objectStore('scans').put({ id: 'b', createdAt: 2, title: 'Letter' });
+  await txDone(tx);
+  db.close();
+
+  // v2: oldVersion 1 → only `case 1` runs; data is kept and migrated
+  db = await openDB(NAME, 2);
+  const s = db.transaction('scans').objectStore('scans');
+  r.v2 = {
+    version: db.version,
+    scanIndexes: [...s.indexNames].sort(),
+    records: await reqP(s.getAll()),
+    byTag: (await reqP(db.transaction('scans').objectStore('scans').index('tags').getAll('untagged'))).map((x) => x.id),
+  };
+  db.close();
+
+  // Opening with a LOWER version fails with VersionError
+  try { (await openDB(NAME, 1)).close(); r.lowerVersion = 'opened?!'; } catch (e) { r.lowerVersion = e.name; }
+  // Non-integer versions are rounded down
+  db = await openDB(NAME, 2.7); r.version2point7 = db.version; db.close();
+  // createObjectStore outside an upgrade throws InvalidStateError
+  db = await openDB(NAME, 2);
+  try { db.createObjectStore('nope'); r.createOutsideUpgrade = 'no error'; } catch (e) { r.createOutsideUpgrade = e.name; }
+  db.close();
+  window.result = r;
+})().catch((e) => (window.result = { error: `${e.name}: ${e.message}` }));
+</script>

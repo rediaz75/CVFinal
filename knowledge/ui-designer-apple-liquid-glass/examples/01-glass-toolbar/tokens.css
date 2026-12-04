@@ -1,0 +1,45 @@
+/* Example design tokens in the Liquid Glass spirit (light + dark + accessibility fallbacks).
+   The real file is styles/tokens.css, owned by Sable. */
+:root {
+  color-scheme: light dark;
+  /* color */
+  --accent: #0a64d8;            /* fill for primary actions (white text on it ≥ 4.5:1) */
+  --on-accent: #ffffff;
+  --label: #111114;             /* primary text */
+  --label-secondary: #3c3c43;   /* secondary text, still ≥ 4.5:1 on light glass */
+  --surface: #f2f2f7;           /* app background (content layer, not glass) */
+  --surface-opaque: #f9f9fb;    /* glass fallback */
+  /* glass (regular variant) */
+  --glass-fill: rgb(255 255 255 / 0.72);
+  --glass-stroke: rgb(255 255 255 / 0.55);
+  --glass-highlight: rgb(255 255 255 / 0.8);
+  --glass-blur: 24px;
+  --glass-saturate: 180%;
+  /* glass (clear variant, only over photos/camera) + HIG 35% dimming layer */
+  --glass-clear-fill: rgb(255 255 255 / 0.16);
+  --glass-dim: rgb(0 0 0 / 0.35);
+  /* shape & space (concentric radii: outer = inner + padding) */
+  --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --radius-control: 22px;       /* 44px-tall controls → fully rounded */
+  --radius-bar: calc(var(--radius-control) + var(--space-2));
+  --target-min: 44px;
+  /* elevation */
+  --shadow-2: 0 8px 24px rgb(0 0 0 / 0.18);
+  /* type */
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --text-body: 1.0625rem;       /* 17px */
+  --text-caption: 0.75rem;      /* 12px, never below 11px */
+  /* motion */
+  --dur-fast: 120ms; --dur-base: 220ms; --ease-spring: cubic-bezier(.2, .8, .2, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent: #3d8bff; --on-accent: #000000;
+    --label: #f5f5f7; --label-secondary: #c7c7cc;
+    --surface: #000000; --surface-opaque: #1c1c1e;
+    --glass-fill: rgb(30 30 32 / 0.80); /* was 0.66: secondary text fell to 3.2:1 over white (example 02) */ --glass-stroke: rgb(255 255 255 / 0.14); --glass-highlight: rgb(255 255 255 / 0.18);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0.01ms; --dur-base: 0.01ms; }
+}

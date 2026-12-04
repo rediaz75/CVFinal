@@ -1,0 +1,25 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>01 Wasm memory grows, detaches, never shrinks</title>
+<script>
+(async () => {
+  const bytes = await (await fetch('../add.wasm')).arrayBuffer();
+  const { instance, module } = await WebAssembly.instantiate(bytes);
+  const r = { add: instance.exports.add(40, 2), exports: WebAssembly.Module.exports(module).map((e) => `${e.name}:${e.kind}`) };
+  const mem = instance.exports.mem;
+  const PAGE = 64 * 1024;
+  const view = new Uint8Array(mem.buffer);
+  view[0] = 99;
+  r.pagesBefore = mem.buffer.byteLength / PAGE;
+  r.growReturnsPrevious = mem.grow(2);                // previous size in pages
+  r.pagesAfter = mem.buffer.byteLength / PAGE;
+  r.oldViewLengthAfterGrow = view.length;             // detached -> 0
+  r.dataKept = new Uint8Array(mem.buffer)[0];          // bytes survive in the new buffer
+  const v2 = new Uint8Array(mem.buffer);
+  mem.grow(0);
+  r.oldViewLengthAfterGrow0 = v2.length;              // even grow(0) detaches
+  try { mem.grow(100); r.overMax = 'no error'; } catch (e) { r.overMax = e.name; }
+  r.hasShrink = typeof mem.shrink === 'function';
+  window.result = r;
+})().catch((e) => (window.result = { error: String(e) }));
+</script>

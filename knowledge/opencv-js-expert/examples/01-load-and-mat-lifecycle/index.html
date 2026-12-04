@@ -1,0 +1,44 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>01 load opencv.js and Mat lifecycle</title>
+<script src="/vendor/opencv-4.12.0/opencv.js"></script>
+<script src="../get-cv.js"></script>
+<script>
+(async () => {
+  const t0 = performance.now();
+  const shape = (self.cv instanceof Promise) ? 'Promise' : typeof self.cv;
+  const cv = await getCv();
+  const r = { cvShapeAtLoad: shape, readyMs: Math.round(performance.now() - t0), heapBytes: cv.HEAPU8.length };
+
+  // 1. Create, use, delete.
+  const a = cv.matFromArray(2, 2, cv.CV_8UC1, [1, 2, 3, 4]);
+  r.matInfo = { rows: a.rows, cols: a.cols, type: a.type() === cv.CV_8UC1, data: Array.from(a.data) };
+  a.delete();
+  r.isDeletedAfterDelete = a.isDeleted();
+  try { a.clone(); r.useAfterDelete = 'no error'; } catch (e) { r.useAfterDelete = String(e.message || e); }
+
+  // 2. MatVector.get(i) returns a NEW Mat that must also be deleted.
+  const m = new cv.Mat(3, 3, cv.CV_8UC1, new cv.Scalar(7));
+  const vec = new cv.MatVector();
+  vec.push_back(m);
+  const got = vec.get(0);
+  r.getReturnsSeparateObject = got !== m && got.ucharAt(0, 0) === 7;
+  m.delete(); got.delete(); vec.delete();
+
+  // 3. Leak check: 200 big Mats with try/finally keep the heap flat.
+  const before = cv.HEAPU8.length;
+  for (let i = 0; i < 200; i++) {
+    const big = new cv.Mat(1000, 1000, cv.CV_8UC4);   // 4 MB each
+    try { cv.cvtColor(big, big, cv.COLOR_RGBA2BGRA); } finally { big.delete(); }
+  }
+  r.heapGrowthWithDelete = cv.HEAPU8.length - before;
+
+  // 4. Without delete the heap must grow (allocate 40 x 4 MB = 160 MB and keep them).
+  const leaked = [];
+  for (let i = 0; i < 40; i++) leaked.push(new cv.Mat(1000, 1000, cv.CV_8UC4));
+  r.heapGrowthWithoutDelete = cv.HEAPU8.length - before;
+  leaked.forEach((x) => x.delete());
+  r.heapAfterCleanup = cv.HEAPU8.length; // Wasm memory never shrinks
+  window.result = r;
+})().catch((e) => (window.result = { error: String(e) }));
+</script>

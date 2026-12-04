@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>03 upload → decode (EXIF) → thumbnail → Blob → object URL</title>
+<input type="file" id="file" accept="image/*">
+<script type="module">
+  const px = (bmp, x, y) => { const c = new OffscreenCanvas(bmp.width, bmp.height), g = c.getContext('2d'); g.drawImage(bmp, 0, 0); const d = g.getImageData(x, y, 1, 1).data; return d[0] > 200 && d[2] < 80 ? 'red' : d[2] > 200 ? 'blue' : 'other'; };
+  document.getElementById('file').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    const r = { file: { name: file.name, type: file.type, size: file.size } };
+    const upright = await createImageBitmap(file);                                   // default: imageOrientation 'from-image'
+    const raw = await createImageBitmap(file, { imageOrientation: 'none' });         // ignores EXIF
+    r.fromImage = { w: upright.width, h: upright.height, top: px(upright, 50, 20) };
+    r.none = { w: raw.width, h: raw.height, left: px(raw, 20, 50) };
+    const thumb = await createImageBitmap(file, { resizeWidth: 50, resizeQuality: 'high' });
+    r.thumb = { w: thumb.width, h: thumb.height };
+    const c = new OffscreenCanvas(thumb.width, thumb.height); c.getContext('2d').drawImage(thumb, 0, 0);
+    const webp = await c.convertToBlob({ type: 'image/webp', quality: 0.7 });
+    const bogus = await c.convertToBlob({ type: 'image/x-not-a-format' });           // unsupported → PNG
+    r.encoded = { webp: webp.type, unsupportedFallsBackTo: bogus.type };
+    [upright, raw, thumb].forEach((b) => b.close());
+    const url = URL.createObjectURL(webp);
+    r.fetchBeforeRevoke = (await fetch(url)).ok;
+    URL.revokeObjectURL(url);
+    r.fetchAfterRevoke = await fetch(url).then(() => 'ok', (err) => err.name);
+    window.result = r;
+  });
+  window.ready = true;
+</script>

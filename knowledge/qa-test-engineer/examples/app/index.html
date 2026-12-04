@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini scanner (app under test)</title>
+<link rel="stylesheet" href="style.css">   <!-- external: the production CSP has no 'unsafe-inline' -->
+<main>
+  <h1>Scanner</h1>
+  <p id="engine" role="status" aria-live="polite">Getting the scanner ready…</p>
+  <label class="btn" for="file">Upload Photo</label>
+  <input id="file" type="file" accept="image/*" hidden>
+  <button id="camera" type="button">Scan with Camera</button>
+  <h2>Library</h2>
+  <ul id="library" aria-label="Scans"></ul>
+</main>
+<script type="module" src="app.js"></script>

@@ -1,6 +1,6 @@
 ---
 name: netlify-static-hosting
-description: "Deploy the scanner as a static site on Netlify: publish directory, netlify.toml, deploy previews and their separate origins, atomic deploys and cache invalidation, reading deploy logs, Netlify CLI, the >10 MB file risk. Use when deploying or debugging hosting."
+description: "Deploy the scanner as a static site on Netlify: publish directory, netlify.toml, deploy previews and their separate origins, atomic deploys and cache invalidation, reading deploy logs, Netlify CLI, the over-10 MB file risk. Use when deploying or debugging hosting."
 metadata:
   roster-id: S48
   owner: netlify-deploy-engineer

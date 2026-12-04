@@ -1,0 +1,9 @@
+# Example netlify.toml for the static scanner: no build step, publish the repo root.
+# Headers live in _headers (one place only); see knowledge/netlify-deploy-engineer/docs/01-netlify-headers.md.
+[build]
+  publish = "."
+  # no `command`: there is no build step; Netlify publishes the files as they are
+
+# Deploy Previews use the same settings (headers can't be scoped per context anyway).
+[context.deploy-preview]
+  publish = "."
