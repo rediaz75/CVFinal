@@ -1,0 +1,53 @@
+{
+  "_note": "Synthetic sample photos made by tests/tools/make-samples.py. Corners are TL, TR, BR, BL in pixels.",
+  "receipt.jpg": {
+    "size": [
+      1600,
+      1200
+    ],
+    "corners": [
+      [
+        630,
+        135
+      ],
+      [
+        975,
+        158
+      ],
+      [
+        915,
+        1090
+      ],
+      [
+        545,
+        1060
+      ]
+    ],
+    "aspect": 0.4
+  },
+  "page.jpg": {
+    "size": [
+      1600,
+      1200
+    ],
+    "corners": [
+      [
+        420,
+        150
+      ],
+      [
+        1170,
+        105
+      ],
+      [
+        1250,
+        1080
+      ],
+      [
+        360,
+        1110
+      ]
+    ],
+    "aspect": 0.7727272727272727
+  }
+}

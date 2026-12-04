@@ -1,0 +1,15 @@
+{
+  "name": "smart-document-scanner",
+  "private": true,
+  "description": "Browser-only document scanner (OpenCV.js in a Web Worker, IndexedDB). Static site; no build step. Dev dependencies are for tests only.",
+  "scripts": {
+    "start": "node tests/tools/serve.js 4317",
+    "test": "playwright test -c tests/playwright.config.js --trace off",
+    "check:deploy": "node tests/tools/check-deploy-config.js",
+    "check:vendor": "node tests/tools/verify-vendor.js app/vendor"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.11.0",
+    "@playwright/test": "1.63.0"
+  }
+}
