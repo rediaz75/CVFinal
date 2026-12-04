@@ -20,6 +20,7 @@ These docs are written as context for the team of agents that will build the app
 | 3 | [03-indexeddb-storage.md](03-indexeddb-storage.md) | Storing scans (image Blobs), settings and history in IndexedDB: schema, versions and migrations, transactions, `blocked`/`versionchange`, quotas, eviction, `navigator.storage.persist()` |
 | 4 | [04-netlify-deployment.md](04-netlify-deployment.md) | Serving `opencv.js` (and any `.wasm`) from Netlify: measured file sizes, the 10 MB per-file risk, MIME types, `_headers` and `netlify.toml`, caching, compression, CSP, HTTPS for the webcam |
 | 5 | [05-troubleshooting-hangs-devtools.md](05-troubleshooting-hangs-devtools.md) | Why the app can hang (stuck worker, blocked DB upgrade, memory, quota, stale cache) and how a **user** fixes it in Chrome DevTools (Application panel → IndexedDB / Storage → Clear site data) |
+| — | [expert-roster.md](expert-roster.md) | The team of expert agents (roles, one-line jobs, skills and who shares them, handoffs, build order) |
 
 ## Key facts (TL;DR)
 
