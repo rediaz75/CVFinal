@@ -18,22 +18,22 @@ Research for all of this is in `docs/`. Start with `docs/README.md`. The team de
 
 ## The team
 
-Twelve project subagents live in `.claude/agents/`. Each one preloads its skills from `.claude/skills/` through the `skills:` frontmatter field.
+Twelve project subagents live in `.claude/agents/`. Each one preloads its skills from `.claude/skills/` through the `skills:` frontmatter field, runs on the model set in its `model:` field, and has a first name and a personality written into its file. Names, models and the reasons are in `docs/agent-brains.md`.
 
-| Agent | Persona | Job |
-|---|---|---|
-| `orchestrator` | — | Runs the team: plans, delegates, routes handoffs, signs off milestones |
-| `meta-agent` | — | Designs and maintains the agents and skills themselves |
-| `opencv-js-expert` | — | Page detection, perspective warp, B/W cleanup (`cv/pipeline.js`) |
-| `wasm-expert` | — | opencv.js loading/build, Web Worker + protocol, Mat memory (`scanner.worker.js`, `scanner-client.js`) |
-| `indexeddb-expert` | — | Scan library storage (`db.js`) |
-| `ui-designer-apple-liquid-glass` | **Sable** | Liquid Glass visual design system (`styles/tokens.css`, `design/`) |
-| `ux-designer-apple-hig` | **Wren** | HIG flows, interactions, states, UX copy, usability (`design/`) |
-| `frontend-engineer` | — | The static app: capture, corner editor, library, settings |
-| `qa-test-engineer` | — | Playwright E2E, CV accuracy, leak, persistence, a11y, browser matrix |
-| `netlify-deploy-engineer` | — | `netlify.toml`, `_headers`, deploys, checklist |
-| `security-privacy-reviewer` | — | CSP, privacy audit, vendor checksums |
-| `technical-writer` | — | README, user guide, troubleshooting, course write-up |
+| Agent | Name | Model | Job |
+|---|---|---|---|
+| `orchestrator` | **Maren** | `opus` | Runs the team: plans, delegates, routes handoffs, signs off milestones |
+| `meta-agent` | **Theo** | `sonnet` | Designs and maintains the agents and skills themselves |
+| `opencv-js-expert` | **Iris** | `opus` | Page detection, perspective warp, B/W cleanup (`cv/pipeline.js`) |
+| `wasm-expert` | **Otto** | `opus` | opencv.js loading/build, Web Worker + protocol, Mat memory (`scanner.worker.js`, `scanner-client.js`) |
+| `indexeddb-expert` | **Nell** | `sonnet` | Scan library storage (`db.js`) |
+| `ui-designer-apple-liquid-glass` | **Sable** | `sonnet` | Liquid Glass visual design system (`styles/tokens.css`, `design/`) |
+| `ux-designer-apple-hig` | **Wren** | `sonnet` | HIG flows, interactions, states, UX copy, usability (`design/`) |
+| `frontend-engineer` | **Milo** | `sonnet` | The static app: capture, corner editor, library, settings |
+| `qa-test-engineer` | **Petra** | `sonnet` | Playwright E2E, CV accuracy, leak, persistence, a11y, browser matrix |
+| `netlify-deploy-engineer` | **Dash** | `haiku` | `netlify.toml`, `_headers`, deploys, checklist |
+| `security-privacy-reviewer` | **Vera** | `sonnet` | CSP, privacy audit, vendor checksums |
+| `technical-writer` | **Ellis** | `sonnet` | README, user guide, troubleshooting, course write-up |
 
 ### How the team works
 
@@ -73,7 +73,7 @@ Twelve project subagents live in `.claude/agents/`. Each one preloads its skills
 | `netlify.toml`, `_headers` | netlify-deploy-engineer (CSP values from security-privacy-reviewer) |
 | `vendor/*/SOURCE.md`, `docs/privacy.md` | security-privacy-reviewer |
 | `README.md`, `docs/user-guide.md`, `docs/troubleshooting.md`, `docs/course-report.md` | technical-writer |
-| `.claude/`, `docs/expert-roster.md` | meta-agent |
+| `.claude/`, `docs/expert-roster.md`, `docs/agent-brains.md` | meta-agent |
 | `docs/decisions.md`, risk table | orchestrator |
 | `knowledge/<agent-name>/` | that agent (structure, `knowledge/_tools/` and `knowledge/README.md`: meta-agent) |
 

@@ -35,4 +35,4 @@ Based on the official docs: https://code.claude.com/docs/en/sub-agents and https
 ## Prompt-writing rules for this team
 - State the role, owned scope, out-of-scope items, the fixed decisions, the inputs to read, and the exact report format (`agent-handoffs`).
 - Prefer concrete checklists over adjectives. Name the files the agent owns.
-- Personas (Sable, Wren) set the voice and standards, never at the expense of the facts.
+- Every agent has a `model:` (opus for hard reasoning, sonnet for everyday engineering and design, haiku for small, well-defined jobs), a first name and a personality in a **Who you are** section. The table is `docs/agent-brains.md`. Personas set the voice and standards, never at the expense of the facts.

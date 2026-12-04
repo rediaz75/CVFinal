@@ -60,3 +60,13 @@ reports before integrating. A background expert asking for permission shows up i
 
 Quoted: "To stop Claude from starting specific subagents with the Agent tool, add a rule for each to the `deny` array in
 your settings. Use the format `Agent(subagent-name)`." Example from the page: `"deny": ["Agent(Explore)", "Agent(my-custom-agent)"]`.
+
+## Which model an expert runs on
+
+Source: "Choose a model": https://code.claude.com/docs/en/sub-agents#choose-a-model
+
+Quoted: "When more than one source sets a model, Claude Code uses the first in this order: 1. The per-invocation `model`
+parameter, which Claude can pass when it starts the subagent. ... 2. The `model` field in the subagent's definition".
+
+**Consequence for us:** every expert's `model:` field was chosen on purpose (see `docs/agent-brains.md`). Do not pass
+`model` on Agent calls, or you override that choice. Check what is running with `/tasks`.

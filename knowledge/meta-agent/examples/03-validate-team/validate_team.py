@@ -13,7 +13,8 @@ https://code.claude.com/docs/en/skills#frontmatter-reference):
           (shown as &lt; &gt;); SKILL.md under 500 lines; metadata is a map.
 Team rules (--team): only the orchestrator may spawn agents (everyone else blocks Agent); the orchestrator's
           Agent(...) allowlist names every other agent exactly; each skill's metadata.owner exists and shared-by matches
-          the agents that preload it; every agent has knowledge/<name>/docs and /examples and a "Before you answer" section.
+          the agents that preload it; every agent has knowledge/<name>/docs and /examples, a "Before you answer" section, a model of
+          opus/sonnet/haiku, a "Who you are" section with its name, and a matching row in docs/agent-brains.md.
 """
 import os, re, sys
 import yaml
@@ -114,6 +115,12 @@ def validate(root, team=False, skills_root=None):
                 if not os.path.isdir(os.path.join(k, sub)) or not os.listdir(os.path.join(k, sub)):
                     errs.append(f'agent {name}: knowledge/{name}/{sub}/ missing or empty')
             if not re.search(r'^## Before you answer', body, re.M): errs.append(f'agent {name}: no "## Before you answer" section')
+            if fm.get('model') not in ('opus', 'sonnet', 'haiku'): errs.append(f'agent {name}: model must be opus, sonnet or haiku (see docs/agent-brains.md)')
+            if not re.search(r'^## Who you are', body, re.M) or not re.search(r'^Your name is \*\*\w+\*\*', body, re.M):
+                errs.append(f'agent {name}: no "## Who you are" section with "Your name is **Name**"')
+            brains = os.path.join(root, 'docs/agent-brains.md')
+            if os.path.isfile(brains) and not re.search(rf"^\| `{re.escape(name)}` \| \*\*\w+\*\* \| `{fm.get('model')}` \|", open(brains).read(), re.M):
+                errs.append(f'agent {name}: docs/agent-brains.md row missing or model differs from the agent file')
         for s, fm in skills.items():
             if s in external: continue
             md = fm.get('metadata') or {}

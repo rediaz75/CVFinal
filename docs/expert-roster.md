@@ -13,20 +13,20 @@ Background research for every role is in the other files in [`docs/`](README.md)
 
 ## 1. The team at a glance
 
-| # | Agent ID | Persona | Status | One-line job |
+| # | Agent ID | Name | Status | One-line job |
 |---|---|---|---|---|
-| 1 | `orchestrator` | — | **Required** | Runs the team: breaks the project into tasks, assigns them to the right expert, enforces the fixed decisions, sequences handoffs, and signs off each milestone. |
-| 2 | `meta-agent` | — | Requested | Designs and maintains the agents themselves: writes each agent's definition and prompt, sets handoff contracts, reviews how the team is working, and fixes gaps or overlaps. |
-| 3 | `opencv-js-expert` | — | **Required** | Owns the computer-vision pipeline: page detection, corner ordering, perspective warp and black-and-white cleanup, tuned on real receipts and pages. |
-| 4 | `wasm-expert` | — | **Required** | Owns the WebAssembly runtime: loading opencv.js, readiness, the Web Worker and its message protocol, `cv.Mat` memory discipline, and build size (custom slim build if needed). |
-| 5 | `indexeddb-expert` | — | **Required** | Owns the scan library: schema, versioned migrations, atomic transactions, Blob storage, quotas and persistence, multi-tab safety, and export/repair. |
+| 1 | `orchestrator` | **Maren** | **Required** | Runs the team: breaks the project into tasks, assigns them to the right expert, enforces the fixed decisions, sequences handoffs, and signs off each milestone. |
+| 2 | `meta-agent` | **Theo** | Requested | Designs and maintains the agents themselves: writes each agent's definition and prompt, sets handoff contracts, reviews how the team is working, and fixes gaps or overlaps. |
+| 3 | `opencv-js-expert` | **Iris** | **Required** | Owns the computer-vision pipeline: page detection, corner ordering, perspective warp and black-and-white cleanup, tuned on real receipts and pages. |
+| 4 | `wasm-expert` | **Otto** | **Required** | Owns the WebAssembly runtime: loading opencv.js, readiness, the Web Worker and its message protocol, `cv.Mat` memory discipline, and build size (custom slim build if needed). |
+| 5 | `indexeddb-expert` | **Nell** | **Required** | Owns the scan library: schema, versioned migrations, atomic transactions, Blob storage, quotas and persistence, multi-tab safety, and export/repair. |
 | 6 | `ui-designer-apple-liquid-glass` | **Sable** | Requested | Designs the visual layer in Apple's Liquid Glass style: materials, translucency, typography, color, icons and motion, as a token-based design system. |
 | 7 | `ux-designer-apple-hig` | **Wren** | Requested | Designs the experience to Apple's Human Interface Guidelines: flows (capture → adjust → save → library), interaction patterns, error/empty/loading states, and accessibility. |
-| 8 | `frontend-engineer` | — | Needed | Builds the app shell in plain HTML/CSS/JS: the camera and upload, the corner-adjust editor, the library grid and settings, wired to the worker and the database. |
-| 9 | `qa-test-engineer` | — | Needed | Proves it works: Playwright end-to-end tests in real Chromium, a CV image test set, memory-leak and reload-persistence tests, and cross-browser and phone checks. |
-| 10 | `netlify-deploy-engineer` | — | Needed | Ships it: static publish setup, `_headers`/`netlify.toml`, caching and MIME types, the >10 MB file-size risk, deploy previews, and the release checklist. |
-| 11 | `security-privacy-reviewer` | — | Needed | Keeps it safe and private: CSP that still allows Wasm, camera permissions, "no image ever leaves the device" verification, dependency pinning and integrity. |
-| 12 | `technical-writer` | — | Needed | Writes what people read: README, user guide, the "fix it in Chrome DevTools" troubleshooting page, and the course write-up of the CV method. |
+| 8 | `frontend-engineer` | **Milo** | Needed | Builds the app shell in plain HTML/CSS/JS: the camera and upload, the corner-adjust editor, the library grid and settings, wired to the worker and the database. |
+| 9 | `qa-test-engineer` | **Petra** | Needed | Proves it works: Playwright end-to-end tests in real Chromium, a CV image test set, memory-leak and reload-persistence tests, and cross-browser and phone checks. |
+| 10 | `netlify-deploy-engineer` | **Dash** | Needed | Ships it: static publish setup, `_headers`/`netlify.toml`, caching and MIME types, the >10 MB file-size risk, deploy previews, and the release checklist. |
+| 11 | `security-privacy-reviewer` | **Vera** | Needed | Keeps it safe and private: CSP that still allows Wasm, camera permissions, "no image ever leaves the device" verification, dependency pinning and integrity. |
+| 12 | `technical-writer` | **Ellis** | Needed | Writes what people read: README, user guide, the "fix it in Chrome DevTools" troubleshooting page, and the course write-up of the CV method. |
 
 ### Roles we deliberately do **not** need
 
