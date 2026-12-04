@@ -1,0 +1,9 @@
+# Netlify config for the Smart Document Scanner: a static site with no build step.
+# Only the app/ folder is published; docs/, knowledge/, tests/ and .claude/ are not.
+# Headers live in one place: app/_headers (Netlify reads _headers from the publish directory).
+[build]
+  publish = "app"
+  # No `command`: there is nothing to build. Netlify publishes app/ as it is.
+
+[context.deploy-preview]
+  publish = "app"
